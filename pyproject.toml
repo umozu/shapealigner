@@ -1,0 +1,15 @@
+[project]
+name = "shapealigner"
+version = "1.0.0"
+description = "Rigid ligand alignment by maximal-clique atom correspondence"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "torch", "rdkit"]
+
+[project.scripts]
+shapealigner = "shapealigner.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

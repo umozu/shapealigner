@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: "ShapeAligner: rigid ligand alignment by maximal-clique atom correspondence"
+version: 1.0.0
+date-released: 2026-08-17
+license: MIT
+repository-code: https://github.com/umozu/shapealigner
+url: https://github.com/umozu/shapealigner
+authors:
+  - family-names: Ozuguzel
+    given-names: Umut
+references:
+  - type: data
+    title: "ShapeAligner benchmark data record"
+    authors:
+      - family-names: Ozuguzel
+        given-names: Umut
+    doi: 10.5281/zenodo.21973390
+    year: 2026
