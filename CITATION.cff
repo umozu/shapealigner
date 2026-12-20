@@ -1,15 +1,18 @@
 cff-version: 1.2.0
-message: "If you use ShapeAligner Clique R1, please cite this software version."
+message: "If you use ShapeAligner Clique R1, please cite version 1.1.0 archived on Zenodo."
 type: software
 title: "ShapeAligner Clique R1: rigid ligand alignment by maximal cliques, Kabsch superposition and L-BFGS-B refinement"
 version: "1.1.0"
+doi: 10.5281/zenodo.25439622
 date-released: 2026-12-19
 license: MIT
 repository-code: https://github.com/umozu/shapealigner
-url: https://github.com/umozu/shapealigner/tree/v1.1.0
+commit: 715ece93d8af6c34d17a232bd8395ef62067bb6b
+url: https://zenodo.org/records/25439622
 authors:
   - family-names: Ozuguzel
     given-names: Umut
+    orcid: https://orcid.org/0000-0001-7171-1238
 references:
   - type: data
     title: "ShapeAligner benchmark data"

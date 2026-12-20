@@ -1,5 +1,7 @@
 # ShapeAligner Clique R1
 
+[Software DOI 10.5281/zenodo.25439622](https://doi.org/10.5281/zenodo.25439622) · [How to cite](#citation)
+
 Place a small molecule in the coordinate frame of a template ligand. Supply a 3D template and an ordered set of query conformers. ShapeAligner returns one rigid pose, its unrefined starting pose and a record of how it chose them. It needs neither a receptor nor the experimental query pose.
 
 **R1** identifies the rigid alignment method in software version **v1.1.0**. The original [v1.0.0 interface](https://github.com/umozu/shapealigner/tree/v1.0.0) remains available.
@@ -85,6 +87,14 @@ The reference environment used Python 3.13.5, NumPy 2.4.3, SciPy 1.18.1, PyTorch
 python -m unittest discover -s tests -v
 ```
 
-## Citation and license
+## Citation
 
-Cite the software using [CITATION.cff](CITATION.cff). The [benchmark data](https://doi.org/10.5281/zenodo.21973390) have a separate data citation. The code is available under the [MIT license](LICENSE). See the [example notes](examples/README.md) for the source and license of the molecules.
+This DOI identifies the frozen [v1.1.0 release](https://github.com/umozu/shapealigner/releases/tag/v1.1.0).
+
+> Ozuguzel, U. (2026). *ShapeAligner Clique R1: rigid ligand alignment by maximal cliques, Kabsch superposition and L-BFGS-B refinement* (Version 1.1.0) [Software]. Zenodo. <https://doi.org/10.5281/zenodo.25439622>
+
+[CITATION.cff](CITATION.cff) contains the software citation in machine-readable form. If you use the [benchmark data](https://doi.org/10.5281/zenodo.21973390), cite that dataset separately.
+
+## License
+
+The code is available under the [MIT license](LICENSE). See the [example notes](examples/README.md) for the source and license of the molecules.
