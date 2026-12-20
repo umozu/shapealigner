@@ -10,6 +10,6 @@ from .align import AlignmentResult, Parameters, Pose, align
 from .features import FeatureWeights
 from .io import read_conformers, read_template, write_poses
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = ["align", "Parameters", "Pose", "AlignmentResult", "FeatureWeights",
            "read_conformers", "read_template", "write_poses"]

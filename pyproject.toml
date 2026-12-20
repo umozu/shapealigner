@@ -1,15 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "shapealigner"
-version = "1.0.0"
-description = "Rigid ligand alignment by maximal-clique atom correspondence"
+version = "1.1.0"
+description = "Rigid ligand alignment by maximal cliques, Kabsch superposition and L-BFGS-B refinement"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["numpy", "torch", "rdkit"]
+dependencies = ["numpy", "rdkit", "scipy", "torch"]
+
+[project.urls]
+Repository = "https://github.com/umozu/shapealigner"
 
 [project.scripts]
+shapealigner-clique = "clique.__main__:main"
 shapealigner = "shapealigner.cli:main"
 
-[build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
+[tool.setuptools]
+packages = ["clique", "shapealigner"]

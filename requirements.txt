@@ -1,9 +1,5 @@
-# Runtime dependencies of the library. Three, and no more: the aligner reads molecules,
-# does linear algebra, and returns poses.
-#
-# The CPU PyTorch wheel is pinned deliberately. The plain PyPI wheel pulls roughly two
-# gigabytes of CUDA packages, and this tool never touches a GPU.
---extra-index-url https://download.pytorch.org/whl/cpu
+# Tested on Python 3.13.5 with the CPU build of torch (2.11.0+cpu).
 numpy==2.4.3
-torch==2.11.0+cpu
-rdkit==2026.3.1
+scipy==1.18.1
+torch==2.11.0
+rdkit==2026.03.1

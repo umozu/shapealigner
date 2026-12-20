@@ -1,75 +1,90 @@
-# ShapeAligner
+# ShapeAligner Clique R1
 
-ShapeAligner places a small molecule onto a template ligand. It pairs heavy atoms whose
-feature vectors are close, then builds a correspondence graph: nodes are candidate atom
-pairs, edges join pairs that agree geometrically. Each maximal clique of that graph fixes
-one rigid transform in closed form.
+Place a small molecule in the coordinate frame of a template ligand. Supply a 3D template and an ordered set of query conformers. ShapeAligner returns one rigid pose, its unrefined starting pose and a record of how it chose them. It needs neither a receptor nor the experimental query pose.
 
-## Installation
+**R1** identifies the rigid alignment method in software version **v1.1.0**. The original [v1.0.0 interface](https://github.com/umozu/shapealigner/tree/v1.0.0) remains available.
+
+## Run the example
+
+Use a fresh Python 3.13 environment. These commands target Linux with CPU PyTorch. The [example molecules](examples/README.md) are included in the repository.
 
 ```bash
-git clone https://github.com/umozu/shapealigner
+git clone --branch v1.1.0 https://github.com/umozu/shapealigner.git
 cd shapealigner
-pip install -r requirements.txt   # pinned versions, CPU PyTorch wheel; install this first
-pip install -e .                  # the package alone pulls the unused CUDA torch build
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pip install .
+shapealigner-clique --template examples/template.sdf \
+    --conformers examples/query_conformers.sdf --out result
 ```
 
-## Usage
+Open **`result/final.sdf`** together with `examples/template.sdf` to inspect the alignment. Use a new output directory for each run. The command also prints a JSON summary.
+
+| Example result | Reference value |
+|---|---:|
+| Query conformers examined | 10 |
+| Candidate poses | 160 |
+| Selected conformer | 5th (index 4) |
+| Matched heavy-atom pairs | 7 |
+| Score before refinement | 0.594499 |
+| Score after refinement | 0.598447 |
+
+The score combines shape and pharmacophore overlap and can exceed 1. A higher score indicates greater overlap with the template. Refinement can improve this score while moving the query farther from its experimental pose.
+
+## How it works
+
+1. **Match atoms.** Build a graph of chemically similar, same-element atom pairs. Connect two pairs if they reuse neither atom and their intramolecular distances agree within 1 Å.
+2. **Fit poses.** Enumerate maximal cliques using the pivoted Bron–Kerbosch algorithm. For each conformer, fit up to 16 of the highest-weight cliques by proper-rotation Kabsch superposition.
+3. **Choose one candidate.** Rank all placements by shape Tanimoto plus half the mean color Tanimoto over shared pharmacophore channels. Keep the first maximum.
+4. **Refine once.** Optimize the selected pose by L-BFGS-B over three rotations and three translations. The conformer, atom correspondence and internal geometry stay fixed.
+
+[Method and equations](METHOD.md) · [Selection](clique/align.py) · [Graph and Kabsch](clique/graph.py) · [Features and scoring](clique/chemistry.py) · [Refinement](clique/refine.py)
+
+## Inputs and outputs
+
+Supply the template in the first SDF record. Provide one query conformer per record with the same heavy-atom ordering and coordinates in ångströms. The program takes the first ten usable conformers, or all available if fewer than ten. It does not generate conformers.
+
+The loader removes hydrogens and warns when it skips an unreadable query record or one with a different heavy-atom count. The retained records must agree on indexed elements, isotopes, formal charges, hydrogen counts and bonds. Differences in stereochemical tags are flagged in `stereo_tags_vary`. The output preserves the selected conformer's atom graph.
+
+| File | Contents |
+|---|---|
+| `final.sdf` | Single predicted pose in the template frame |
+| `raw.sdf` | Winning Kabsch pose before optimization |
+| `trace.json` | Full coordinates, scores, selected indices, atom pairs, transformations, search limits and optimizer status |
+
+SDF coordinate blocks use four decimal places. The `xyz_6dp` property carries six. In the trace, `source_record` indexes the original SDF and `conformer` indexes the retained ensemble. Both start at zero. Check `deadline_hit` and the per-conformer flags for truncated searches.
+
+A successful run exits with code 0. If no clique qualifies, the program writes only a trace with `status=no_clique` and exits with code 2. A finite, nonconverged optimizer result is retained with `status=nonconverged` and exit code 3. Nonfinite calculations raise an error.
+
+## Python API
+
+```python
+import torch
+from clique import align, export, load_inputs
+
+torch.set_num_threads(1)
+template, queries = load_inputs("examples/template.sdf", "examples/query_conformers.sdf")
+result = align(template, queries)
+if result.winner is not None:
+    print(result.trace["S_before"], result.trace["S_after"])
+    print(result.final)  # Query heavy atoms in the template frame
+export(result, "python_result")
+```
+
+The library also accepts RDKit molecules with hydrogens removed and one coordinate set per molecule. Each entry in `result.candidates` holds a raw pose. Add `result.trace["template_centroid"]` to the candidate's `centered` coordinates to place it in the original template frame.
+
+## Reproduction and compatibility
+
+Use `python -m clique` as an alternative to `shapealigner-clique`. The default mode `j04` performs the refinement. Add `--mode v1` for the paired control with the same input rules and no refinement. The original `shapealigner` command and `shapealigner` Python package retain their [all-pose interface](https://github.com/umozu/shapealigner/blob/v1.0.0/README.md).
+
+The reference environment used Python 3.13.5, NumPy 2.4.3, SciPy 1.18.1, PyTorch 2.11.0+cpu and RDKit 2026.03.1. The [unit tests](tests/) run without benchmark data. Numerical kernels and the wall-clock search limit can affect exact reproduction on other systems.
 
 ```bash
-shapealigner --conformers examples/query_conformers.sdf \
-             --template examples/template.sdf --out aligned.sdf
+python -m unittest discover -s tests -v
 ```
-
-The run reports 10 conformers read, 160 candidate poses, a best score of 0.594499 from
-conformer 5 of 10, and 7 matched atom pairs. It writes every pose in descending score
-order, each carrying its score as the SD property `shape_and_color_score`. The first
-record is the selected pose.
-
-The Python API returns the same result. `align(template, conformers)` gives `best`,
-`poses`, `per_conformer` and `status`. Here `result.best.score` is 0.5944992513167898
-and `result.best.conformer_index` is 4.
-
-## Input
-
-ShapeAligner reads conformers and never generates them. The query file holds one record
-per conformer, and every record is the same molecule with the same atom ordering.
-ShapeAligner uses every record, strips hydrogens on read, and works on heavy atoms.
-`read_template` takes the first record of its file.
-
-## Parameters
-
-| CLI flag | `Parameters` field | default |
-|---|---|---|
-| `--distance-tolerance` | `distance_tolerance` | 1.0 Å |
-| `--likeness-cutoff` | `likeness_cutoff` | 1.5 |
-| `--min-clique-size` | `min_clique_size` | 4 |
-| `--cliques-per-conformer` | `cliques_per_conformer` | 16 |
-| `--node-cap` | `node_cap` | 400 |
-| `--clique-cap` | `clique_cap` | 1000000 |
-| `--time-budget` | `time_budget_s` | 5.0 s |
-| `--color-weight` | `color_weight` | 0.5 |
-
-| `FeatureWeights` field | default |
-|---|---|
-| `element` | 2.0 |
-| `color` | 1.0 |
-| `hybridization` | 0.6 |
-| `aromatic_ring` | 0.4 |
-| `degree` | 0.3 |
-| `formal_charge` | 0.5 |
-| `partial_charge` | 0.5 |
-| `radius` | 0.3 |
-
-Color is the pharmacophore component: donor, acceptor, aromatic, hydrophobe and charged
-features, overlapped in the same Gaussian form as shape. The score adds the shape Tanimoto
-to `color_weight` times the color Tanimoto. Each term lies in [0, 1], but the sum does not
-and reaches 1.5 at the default, so the score ranks poses rather than measuring similarity.
-
-ShapeAligner divides the partial charge and radius blocks by 0.3 before weighting, so their
-effective weight on the squared distance is w/0.09, not comparable with the 0/1 blocks.
 
 ## Citation and license
 
-See `CITATION.cff`. The MIT license (`LICENSE`) applies. Benchmark data:
-https://doi.org/10.5281/zenodo.21973390
+Cite the software using [CITATION.cff](CITATION.cff). The [benchmark data](https://doi.org/10.5281/zenodo.21973390) have a separate data citation. The code is available under the [MIT license](LICENSE). See the [example notes](examples/README.md) for the source and license of the molecules.
