@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use ShapeAligner Clique R1, please cite version 1.1.0 archived on Zenodo."
+message: "Please cite ShapeAligner Clique R1 v1.1.0 for the software. Cite the original benchmark data and the optimized R1 results separately if you use them."
 type: software
 title: "ShapeAligner Clique R1: rigid ligand alignment by maximal cliques, Kabsch superposition and L-BFGS-B refinement"
 version: "1.1.0"
@@ -16,8 +16,39 @@ authors:
 references:
   - type: data
     title: "ShapeAligner benchmark data"
+    notes: "Original benchmark inputs and results for seven methods, including ShapeAligner v1.0.0."
     authors:
       - family-names: Ozuguzel
         given-names: Umut
+        orcid: https://orcid.org/0000-0001-7171-1238
+      - family-names: Demir
+        given-names: Ugur
+        orcid: https://orcid.org/0000-0001-7273-0211
+      - family-names: Pattnaik
+        given-names: Taradutt
+        orcid: https://orcid.org/0009-0000-6673-9092
+      - family-names: Neema
+        given-names: Purvi
+      - family-names: Alpay
+        given-names: S. Pamir
+        orcid: https://orcid.org/0000-0003-4480-1558
+      - family-names: Chaudhuri
+        given-names: Bodhisattwa
+        orcid: https://orcid.org/0000-0002-1286-0871
+      - family-names: Aquino
+        given-names: Adelia J. A.
+        orcid: https://orcid.org/0000-0003-4891-6512
     doi: 10.5281/zenodo.21973390
+    url: https://zenodo.org/records/21973390
+    year: 2026
+  - type: data
+    title: "ShapeAligner Clique R1 optimized poses and per-task results for 68,150 directed ligand alignments"
+    notes: "Dataset version 1.0.0 contains results generated with ShapeAligner Clique R1 software version 1.1.0."
+    authors:
+      - family-names: Ozuguzel
+        given-names: Umut
+        orcid: https://orcid.org/0000-0001-7171-1238
+    version: "1.0.0"
+    doi: 10.5281/zenodo.25440486
+    url: https://zenodo.org/records/25440486
     year: 2026

@@ -1,6 +1,6 @@
 # ShapeAligner Clique R1
 
-[Software DOI 10.5281/zenodo.25439622](https://doi.org/10.5281/zenodo.25439622) · [How to cite](#citation)
+[R1 software](https://doi.org/10.5281/zenodo.25439622) · [Original benchmark data](https://doi.org/10.5281/zenodo.21973390) · [Optimized R1 results](https://doi.org/10.5281/zenodo.25440486) · [How to cite](#citation)
 
 Place a small molecule in the coordinate frame of a template ligand. Supply a 3D template and an ordered set of query conformers. ShapeAligner returns one rigid pose, its unrefined starting pose and a record of how it chose them. It needs neither a receptor nor the experimental query pose.
 
@@ -89,11 +89,19 @@ python -m unittest discover -s tests -v
 
 ## Citation
 
-This DOI identifies the frozen [v1.1.0 release](https://github.com/umozu/shapealigner/releases/tag/v1.1.0).
+The software and the two datasets have separate Zenodo records. Cite each resource you use.
+
+| Resource | Contents | Zenodo DOI |
+|---|---|---|
+| R1 software | Frozen [v1.1.0 release](https://github.com/umozu/shapealigner/releases/tag/v1.1.0), including source code, examples and tests | [10.5281/zenodo.25439622](https://doi.org/10.5281/zenodo.25439622) |
+| Original benchmark data | Query conformers, crystal structures and results for seven methods, including ShapeAligner v1.0.0 | [10.5281/zenodo.21973390](https://doi.org/10.5281/zenodo.21973390) |
+| Optimized R1 results | Results for all 68,150 tasks run with ShapeAligner v1.1.0, including 67,916 optimized poses and 234 tasks with no qualifying clique | [10.5281/zenodo.25440486](https://doi.org/10.5281/zenodo.25440486) |
+
+### Software citation
 
 > Ozuguzel, U. (2026). *ShapeAligner Clique R1: rigid ligand alignment by maximal cliques, Kabsch superposition and L-BFGS-B refinement* (Version 1.1.0) [Software]. Zenodo. <https://doi.org/10.5281/zenodo.25439622>
 
-[CITATION.cff](CITATION.cff) contains the software citation in machine-readable form. If you use the [benchmark data](https://doi.org/10.5281/zenodo.21973390), cite that dataset separately.
+[CITATION.cff](CITATION.cff) lists the software as the primary citation and both datasets as separate references.
 
 ## License
 
